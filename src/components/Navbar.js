@@ -19,7 +19,9 @@ import {
   FaTimes,
   FaChevronLeft,
   FaChevronRight,
-  FaUserCircle
+  FaUserCircle,
+  FaSun,
+  FaMoon
 } from 'react-icons/fa';
 
 function Navbar({
@@ -28,6 +30,8 @@ function Navbar({
   mobileOpen = false,
   onToggleMobile,
   onCloseMobile,
+  theme = 'dark',
+  onToggleTheme,
 }) {
   const user = useSelector((state) => state.user);
   const location = useLocation();
@@ -198,6 +202,21 @@ function Navbar({
               </div>
             </div>
           )}
+
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            className={`sidebar-theme-btn ${theme === 'light' ? 'is-light' : 'is-dark'}`}
+            title={theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+            aria-label={theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+          >
+            <span className="sidebar-icon sidebar-theme-icon">
+              {theme === 'dark' ? <FaSun size={15} /> : <FaMoon size={15} />}
+            </span>
+            <span className="sidebar-label">
+              {theme === 'dark' ? 'Modo claro' : 'Modo oscuro'}
+            </span>
+          </button>
 
           <button
             type="button"

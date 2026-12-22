@@ -49,6 +49,24 @@ const AppShell = ({ children }) => {
     }
   });
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [theme, setTheme] = useState(() => {
+    try {
+      return localStorage.getItem('gemtto_theme') === 'light' ? 'light' : 'dark';
+    } catch (e) {
+      return 'dark';
+    }
+  });
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    try {
+      localStorage.setItem('gemtto_theme', theme);
+    } catch (e) {}
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  };
 
   const toggleCollapse = () => {
     setSidebarCollapsed((prev) => {
@@ -76,6 +94,8 @@ const AppShell = ({ children }) => {
         mobileOpen={mobileOpen}
         onToggleMobile={() => setMobileOpen((prev) => !prev)}
         onCloseMobile={() => setMobileOpen(false)}
+        theme={theme}
+        onToggleTheme={toggleTheme}
       />
       <main className="app-main">{children}</main>
     </div>

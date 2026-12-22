@@ -1,25 +1,46 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import { Link, useLocation } from 'react-router-dom';
-import { 
-  FaClipboardList, 
-  FaFileAlt, 
-  FaFileMedical, 
-  FaExclamationTriangle, 
-  FaBoxes, 
-  FaFileInvoice, 
-  FaCogs, 
-  FaHospital, 
+import {
+  FaClipboardList,
+  FaFileAlt,
+  FaFileMedical,
+  FaExclamationTriangle,
+  FaBoxes,
+  FaFileInvoice,
+  FaCogs,
+  FaHospital,
   FaSignOutAlt,
   FaCalendarAlt,
   FaUsers,
   FaFolderOpen,
-  FaBalanceScale
+  FaBalanceScale,
+  FaBars,
+  FaTimes,
+  FaChevronLeft,
+  FaChevronRight,
+  FaUserCircle
 } from 'react-icons/fa';
 
-function Navbar() {
+function Navbar({
+  collapsed = false,
+  onToggleCollapse,
+  mobileOpen = false,
+  onToggleMobile,
+  onCloseMobile,
+}) {
   const user = useSelector((state) => state.user);
   const location = useLocation();
+
+  useEffect(() => {
+    if (onCloseMobile) {
+      onCloseMobile();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.pathname]);
+
+  const isAdmin = String(user?.rol || '').trim().toLowerCase() === 'admin';
+  const homePath = isAdmin ? '/inventarioua' : '/inventariouser';
 
   const logout = () => {
     localStorage.removeItem('token');
@@ -29,183 +50,169 @@ function Navbar() {
 
   const isActive = (path) => location.pathname === path;
 
-  const linkStyle = (path, isAlert = false) => {
-    const active = isActive(path);
-    if (isAlert) {
-      return {
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: '6px',
-        padding: '7px 12px',
-        borderRadius: '8px',
-        fontSize: '13.5px',
-        fontWeight: active ? '700' : '600',
-        textDecoration: 'none',
-        transition: 'all 0.15s ease',
-        backgroundColor: active ? '#dc2626' : 'rgba(239, 68, 68, 0.2)',
-        color: '#ffffff',
-        border: '1px solid #ef4444',
-        boxShadow: active ? '0 0 12px rgba(239, 68, 68, 0.5)' : 'none',
-      };
-    }
+  const adminLinks = [
+    { to: '/alertas', label: 'Alertas Mtto', icon: FaExclamationTriangle, isAlert: true },
+    { to: '/inventarioua', label: 'Inventario', icon: FaBoxes },
+    { to: '/cronograma', label: 'Cronograma', icon: FaCalendarAlt },
+    { to: '/reportes', label: 'Reportes', icon: FaFileInvoice },
+    { to: '/calibraciones', label: 'Calibraciones', icon: FaBalanceScale },
+    { to: '/fichastecnicas', label: 'Ficha Téc.', icon: FaFileMedical },
+    { to: '/actmtto', label: 'Act. Mtto', icon: FaClipboardList },
+    { to: '/informes', label: 'Informes', icon: FaFileAlt },
+    { to: '/repuestos', label: 'Repuestos', icon: FaCogs },
+    { to: '/ips', label: 'IPS', icon: FaHospital },
+    { to: '/usuarios', label: 'Usuarios', icon: FaUsers },
+  ];
 
-    return {
-      display: 'inline-flex',
-      alignItems: 'center',
-      gap: '6px',
-      padding: '7px 12px',
-      borderRadius: '8px',
-      fontSize: '13.5px',
-      fontWeight: active ? '700' : '500',
-      textDecoration: 'none',
-      transition: 'all 0.15s ease',
-      backgroundColor: active ? '#0284c7' : 'transparent',
-      color: active ? '#ffffff' : '#cbd5e1',
-      border: active ? '1px solid #38bdf8' : '1px solid transparent',
-      boxShadow: active ? '0 0 10px rgba(56, 189, 248, 0.35)' : 'none',
-    };
-  };
+  const userLinks = [
+    { to: '/inventariouser', label: 'Inventario', icon: FaBoxes },
+    { to: '/cronogramauser', label: 'Cronograma', icon: FaCalendarAlt },
+    { to: '/documentosips', label: 'Documentación', icon: FaFolderOpen },
+    { to: '/calibraciones', label: 'Calibraciones', icon: FaBalanceScale },
+  ];
 
-  return (
-    <header className="no-print" style={{ width: '100%' }}>
-      <nav className="navbar">
-        {/* Logo */}
-        <Link to={user?.rol === 'admin' ? '/inventarioua' : '/inventariouser'} style={{ display: 'flex', alignItems: 'center', textDecoration: 'none' }}>
+  const navLinks = isAdmin ? adminLinks : userLinks;
+
+  // Vista sin sesión (Login, Registro, QR público): barra superior mínima solo con el logo
+  if (!user) {
+    return (
+      <header className="no-print navbar-guest">
+        <Link to="/login" className="navbar-guest-logo">
           <img
             src={process.env.PUBLIC_URL + '/img/logoGemtto.png'}
             alt="GEMTTO"
             className="imagen"
           />
         </Link>
+      </header>
+    );
+  }
 
-        {/* Admin Navigation */}
-        {user?.rol === 'admin' && (
-          <ul className="nav-list">
-            <li>
-              <Link to="/alertas" style={linkStyle('/alertas', true)}>
-                <FaExclamationTriangle size={13} /> Alertas Mtto
-              </Link>
-            </li>
-            <li>
-              <Link to="/inventarioua" style={linkStyle('/inventarioua')}>
-                <FaBoxes size={13} /> Inventario
-              </Link>
-            </li>
-            <li>
-              <Link to="/cronograma" style={linkStyle('/cronograma')}>
-                <FaCalendarAlt size={13} /> Cronograma
-              </Link>
-            </li>
-            <li>
-              <Link to="/reportes" style={linkStyle('/reportes')}>
-                <FaFileInvoice size={13} /> Reportes
-              </Link>
-            </li>
-            <li>
-              <Link to="/calibraciones" style={linkStyle('/calibraciones')}>
-                <FaBalanceScale size={13} /> Calibraciones
-              </Link>
-            </li>
-            <li>
-              <Link to="/fichastecnicas" style={linkStyle('/fichastecnicas')}>
-                <FaFileMedical size={13} /> Ficha Téc.
-              </Link>
-            </li>
-            <li>
-              <Link to="/actmtto" style={linkStyle('/actmtto')}>
-                <FaClipboardList size={13} /> Act. Mtto
-              </Link>
-            </li>
-            <li>
-              <Link to="/informes" style={linkStyle('/informes')}>
-                <FaFileAlt size={13} /> Informes
-              </Link>
-            </li>
-            <li>
-              <Link to="/repuestos" style={linkStyle('/repuestos')}>
-                <FaCogs size={13} /> Repuestos
-              </Link>
-            </li>
-            <li>
-              <Link to="/ips" style={linkStyle('/ips')}>
-                <FaHospital size={13} /> IPS
-              </Link>
-            </li>
-            <li>
-              <Link to="/usuarios" style={linkStyle('/usuarios')}>
-                <FaUsers size={13} /> Usuarios
-              </Link>
-            </li>
-            <li className="nav-item-logout">
-              <button
-                onClick={logout}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  padding: '7px 12px',
-                  borderRadius: '8px',
-                  fontSize: '13.5px',
-                  fontWeight: '500',
-                  border: '1px solid rgba(239, 68, 68, 0.35)',
-                  backgroundColor: 'rgba(239, 68, 68, 0.18)',
-                  color: '#fca5a5',
-                  cursor: 'pointer',
-                }}
-              >
-                <FaSignOutAlt size={13} /> Salir
-              </button>
-            </li>
-          </ul>
-        )}
+  return (
+    <>
+      {/* Barra superior compacta solo para móvil/tablet */}
+      <header className="mobile-topbar no-print">
+        <button
+          type="button"
+          className="mobile-menu-btn"
+          onClick={onToggleMobile}
+          aria-label={mobileOpen ? 'Cerrar menú' : 'Abrir menú'}
+        >
+          {mobileOpen ? <FaTimes size={18} /> : <FaBars size={18} />}
+        </button>
+        <Link to={homePath} className="mobile-topbar-logo">
+          <img
+            src={process.env.PUBLIC_URL + '/img/logoGemtto.png'}
+            alt="GEMTTO"
+            className="imagen"
+          />
+        </Link>
+        <div style={{ width: '38px' }} />
+      </header>
 
-        {/* Regular User Navigation */}
-        {user && user?.rol !== 'admin' && (
-          <ul className="nav-list">
-            <li>
-              <Link to="/inventariouser" style={linkStyle('/inventariouser')}>
-                <FaBoxes size={13} /> Inventario
-              </Link>
-            </li>
-            <li>
-              <Link to="/cronogramauser" style={linkStyle('/cronogramauser')}>
-                <FaCalendarAlt size={13} /> Cronograma
-              </Link>
-            </li>
-            <li>
-              <Link to="/documentosips" style={linkStyle('/documentosips')}>
-                <FaFolderOpen size={13} /> Documentación
-              </Link>
-            </li>
-            <li>
-              <Link to="/calibraciones" style={linkStyle('/calibraciones')}>
-                <FaBalanceScale size={13} /> Calibraciones
-              </Link>
-            </li>
-            <li className="nav-item-logout">
-              <button
-                onClick={logout}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  padding: '7px 12px',
-                  borderRadius: '8px',
-                  fontSize: '13.5px',
-                  fontWeight: '500',
-                  border: '1px solid rgba(239, 68, 68, 0.35)',
-                  backgroundColor: 'rgba(239, 68, 68, 0.18)',
-                  color: '#fca5a5',
-                  cursor: 'pointer',
-                }}
-              >
-                <FaSignOutAlt size={13} /> Salir
-              </button>
-            </li>
+      {/* Fondo oscuro al abrir el menú lateral en móvil */}
+      {mobileOpen && (
+        <div
+          className="sidebar-backdrop no-print"
+          onClick={onCloseMobile}
+          aria-hidden="true"
+        />
+      )}
+
+      {/* Barra de tareas / navegación vertical fija a la izquierda */}
+      <aside
+        className={`sidebar no-print ${collapsed ? 'is-collapsed' : ''} ${
+          mobileOpen ? 'is-open' : ''
+        }`}
+        aria-label="Menú principal"
+      >
+        <div className="sidebar-header">
+          <Link to={homePath} className="sidebar-logo-link" title="GEMTTO">
+            <img
+              src={process.env.PUBLIC_URL + '/img/logoGemtto.png'}
+              alt="GEMTTO"
+              className="sidebar-logo"
+            />
+          </Link>
+
+          <button
+            type="button"
+            className="sidebar-collapse-btn"
+            onClick={onToggleCollapse}
+            title={collapsed ? 'Expandir barra lateral' : 'Contraer barra lateral'}
+            aria-label={collapsed ? 'Expandir barra lateral' : 'Contraer barra lateral'}
+          >
+            {collapsed ? <FaChevronRight size={13} /> : <FaChevronLeft size={13} />}
+          </button>
+
+          <button
+            type="button"
+            className="sidebar-close-mobile-btn"
+            onClick={onCloseMobile}
+            aria-label="Cerrar menú"
+          >
+            <FaTimes size={16} />
+          </button>
+        </div>
+
+        <nav className="sidebar-nav">
+          <ul className="sidebar-list">
+            {navLinks.map(({ to, label, icon: Icon, isAlert }) => {
+              const active = isActive(to);
+              const classes = [
+                'sidebar-link',
+                active ? 'is-active' : '',
+                isAlert ? 'is-alert' : '',
+              ]
+                .filter(Boolean)
+                .join(' ');
+
+              return (
+                <li key={to} className="sidebar-item">
+                  <Link
+                    to={to}
+                    className={classes}
+                    title={label}
+                    onClick={onCloseMobile}
+                  >
+                    <span className="sidebar-icon">
+                      <Icon size={16} />
+                    </span>
+                    <span className="sidebar-label">{label}</span>
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
-        )}
-      </nav>
-    </header>
+        </nav>
+
+        <div className="sidebar-footer">
+          {!collapsed && user?.name && (
+            <div className="sidebar-user" title={user.name}>
+              <FaUserCircle size={20} className="sidebar-user-icon" />
+              <div className="sidebar-user-info">
+                <span className="sidebar-user-name">{user.name}</span>
+                <span className="sidebar-user-role">
+                  {isAdmin ? 'Administrador' : 'Usuario'}
+                </span>
+              </div>
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={logout}
+            className="sidebar-logout-btn"
+            title="Salir"
+          >
+            <span className="sidebar-icon">
+              <FaSignOutAlt size={16} />
+            </span>
+            <span className="sidebar-label">Salir</span>
+          </button>
+        </div>
+      </aside>
+    </>
   );
 }
 

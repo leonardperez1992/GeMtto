@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { saveUser } from './redux/actions/user.action';
 import Login from './views/Login';
 import Registro from './views/Registro';
@@ -39,6 +39,49 @@ import EditCalibracion from './views/EditCalibracion';
 import CertificadoPdf from './views/CertificadoPdf';
 import PatronesCalibracion from './views/PatronesCalibracion';
 
+const AppShell = ({ children }) => {
+  const user = useSelector((state) => state.user);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem('gemtto_sidebar_collapsed') === 'true';
+    } catch (e) {
+      return false;
+    }
+  });
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  const toggleCollapse = () => {
+    setSidebarCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('gemtto_sidebar_collapsed', String(next));
+      } catch (e) {}
+      return next;
+    });
+  };
+
+  const shellClasses = [
+    'app-shell',
+    user ? 'has-sidebar' : '',
+    user && sidebarCollapsed ? 'sidebar-collapsed' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+  return (
+    <div className={shellClasses}>
+      <Navbar
+        collapsed={sidebarCollapsed}
+        onToggleCollapse={toggleCollapse}
+        mobileOpen={mobileOpen}
+        onToggleMobile={() => setMobileOpen((prev) => !prev)}
+        onCloseMobile={() => setMobileOpen(false)}
+      />
+      <main className="app-main">{children}</main>
+    </div>
+  );
+};
+
 const RouterContainer = () => {
   const [verify, setVerify] = useState(false);
 
@@ -58,8 +101,8 @@ const RouterContainer = () => {
   return (
     <React.StrictMode>
       <Router>
-        <Navbar />
-        <Routes>
+        <AppShell>
+          <Routes>
           <Route exact path="/" element={<Login />} />
           <Route path="/login" element={<Login />} />
           <Route path="/registro" element={<Registro />} />
@@ -98,8 +141,8 @@ const RouterContainer = () => {
           <Route path="/editarcalibracion" element={<EditCalibracion />} />
           <Route path="/certificadocalibracion" element={<CertificadoPdf />} />
           <Route path="/patrones" element={<PatronesCalibracion />} />
-        </Routes>
-
+          </Routes>
+        </AppShell>
       </Router>
     </React.StrictMode>
   );
